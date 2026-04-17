@@ -1,0 +1,10 @@
+investors:
+  - name: Berkshire Hathaway
+    cik: "0001067983"
+    notes: "Sample starter entry. Replace or expand this list with managers you care about."
+    tags: [value, quality]
+
+  - name: Add Another Manager Here
+    cik: "0000000000"
+    notes: "Replace with the manager's SEC CIK."
+    tags: [watchlist]
