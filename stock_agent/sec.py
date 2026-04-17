@@ -6,7 +6,7 @@ from typing import Iterable
 import pandas as pd
 import requests
 
-TRACKED_FORMS = [
+INVESTOR_FORMS = [
     "13F-HR",
     "13F-HR/A",
     "SC 13D",
@@ -15,6 +15,18 @@ TRACKED_FORMS = [
     "SC 13G/A",
     "4",
     "4/A",
+]
+
+FUND_FORMS = [
+    "497",
+    "497K",
+    "485BPOS",
+    "N-CSR",
+    "N-CSRS",
+    "N-CEN",
+    "N-PX",
+    "NPORT-P",
+    "NPORT-EX",
 ]
 
 
@@ -40,7 +52,7 @@ class SecClient:
         return response.json()
 
     def recent_filings(self, cik: str, forms: Iterable[str] | None = None, limit: int = 25) -> pd.DataFrame:
-        forms = set(forms or TRACKED_FORMS)
+        forms = set(forms or INVESTOR_FORMS)
         payload = self.fetch_submissions(cik)
         recent = payload.get("filings", {}).get("recent", {})
 

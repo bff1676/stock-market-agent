@@ -11,6 +11,15 @@ FORM_PRIORITIES = {
     "4/A": (76, "Medium"),
     "13F-HR": (65, "Medium"),
     "13F-HR/A": (62, "Medium"),
+    "497": (45, "Low"),
+    "497K": (50, "Low"),
+    "485BPOS": (45, "Low"),
+    "N-CSR": (58, "Medium"),
+    "N-CSRS": (58, "Medium"),
+    "N-CEN": (48, "Low"),
+    "N-PX": (52, "Low"),
+    "NPORT-P": (55, "Medium"),
+    "NPORT-EX": (50, "Low"),
 }
 
 
