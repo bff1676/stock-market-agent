@@ -2,3 +2,11 @@ __pycache__/
 *.pyc
 .venv/
 config/investors.yaml
+output/
+_tmp_probe*.py
+digest.md
+digest_run_now.md
+weekly_digest.md
+digest_*.txt
+digest_latest_run.txt
+digest_run_output.txt
