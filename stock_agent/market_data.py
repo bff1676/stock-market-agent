@@ -97,7 +97,10 @@ def fetch_major_indexes(google_html: str | None = None) -> list[dict[str, Any]]:
 
 def fetch_market_news(google_html: str | None = None, limit: int = 5) -> list[dict[str, Any]]:
     html = google_html or _fetch_text(GOOGLE_FINANCE_URL)
-    articles = _extract_google_finance_articles(html, dataset_id="18")
+    try:
+        articles = _extract_google_finance_articles(html, dataset_id="18")
+    except MarketDataError:
+        articles = []
     articles.extend(_fetch_google_news_rss(limit=limit * 4))
 
     cutoff_ts = int((datetime.now(timezone.utc) - timedelta(days=2)).timestamp())
@@ -231,18 +234,24 @@ def _fetch_text(url: str) -> str:
 
 
 def _extract_google_finance_articles(html: str, dataset_id: str) -> list[dict[str, Any]]:
-    dataset = _extract_google_dataset(html, dataset_id)
     articles: list[dict[str, Any]] = []
+    seen: set[str] = set()
 
-    for item in _walk_lists(dataset):
-        if not _looks_like_article(item):
+    for current_dataset_id in _discover_google_dataset_ids(html, preferred=dataset_id):
+        try:
+            dataset = _extract_google_dataset(html, current_dataset_id)
+        except MarketDataError:
             continue
-        published_ts = _safe_int(item[4]) or 0
-        summary = ""
-        if item and isinstance(item[-1], str):
-            summary = item[-1].strip()
-        articles.append(
-            {
+
+        for item in _walk_lists(dataset):
+            if not _looks_like_article(item):
+                continue
+            published_ts = _safe_int(item[4]) or 0
+            summary = ""
+            if item and isinstance(item[-1], str):
+                summary = item[-1].strip()
+
+            article = {
                 "title": item[1].strip(),
                 "url": item[0].strip(),
                 "source": item[2].strip(),
@@ -250,9 +259,33 @@ def _extract_google_finance_articles(html: str, dataset_id: str) -> list[dict[st
                 "published_at": _format_timestamp(published_ts),
                 "summary": summary,
             }
-        )
+            key = (article["url"] or article["title"]).strip().lower()
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            articles.append(article)
+
+    if not articles:
+        raise MarketDataError("Google Finance news articles could not be found in any page dataset")
 
     return articles
+
+
+def _discover_google_dataset_ids(html: str, preferred: str | None = None) -> list[str]:
+    dataset_ids: list[str] = []
+    seen: set[str] = set()
+
+    if preferred:
+        dataset_ids.append(preferred)
+        seen.add(preferred)
+
+    for dataset_id in re.findall(r"AF_initDataCallback\(\{key: 'ds:(\d+)'", html):
+        if dataset_id in seen:
+            continue
+        seen.add(dataset_id)
+        dataset_ids.append(dataset_id)
+
+    return dataset_ids
 
 
 def _fetch_google_news_rss(limit: int = 10) -> list[dict[str, Any]]:
